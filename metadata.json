@@ -1,0 +1,6 @@
+{
+  "name": "IT Career Pivot Planner",
+  "description": "A structured study planner and documentation workspace for Shane Smith's IT career transition, integrated with Google Drive and Google Docs to sync study folders, troubleshooting guides, network commands, Udemy notes, mock support tickets, and CV drafts.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

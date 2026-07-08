@@ -1,0 +1,32 @@
+{
+  "entities": {
+    "checklist": {
+      "title": "Checklist Item",
+      "description": "An item in the user's checklist",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "task": {
+          "type": "string"
+        },
+        "status": {
+          "type": "boolean"
+        },
+        "userId": {
+          "type": "string"
+        }
+      },
+      "required": ["id", "task", "status", "userId"]
+    }
+  },
+  "firestore": {
+    "users/{userId}/checklist/{itemId}": {
+      "schema": {
+        "$ref": "#/entities/checklist"
+      },
+      "description": "User's checklist items"
+    }
+  }
+}

@@ -1,0 +1,44 @@
+rules_version = '2';
+// Draft rules
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 1. Global Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // 2. Global Helpers
+    function isSignedIn() { return request.auth != null; }
+    function incoming() { return request.resource.data; }
+    function existing() { return resource.data; }
+    function isValidId(id) { return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$'); }
+
+    // 3. Validation Blueprints
+    function isValidChecklist(data) {
+      return data.keys().hasAll(['id', 'task', 'status', 'userId']) &&
+             data.keys().size() == 4 &&
+             data.id is string && data.id.size() <= 128 &&
+             data.task is string && data.task.size() <= 1000 &&
+             data.status is bool &&
+             data.userId is string && data.userId == request.auth.uid;
+    }
+
+    // 4. Checklist Path
+    match /users/{userId}/checklist/{itemId} {
+      allow read: if isSignedIn() && request.auth.uid == userId;
+      
+      allow create: if isSignedIn() &&
+                    request.auth.uid == userId &&
+                    isValidId(itemId) &&
+                    isValidChecklist(incoming());
+
+      allow update: if isSignedIn() &&
+                    request.auth.uid == userId &&
+                    isValidId(itemId) &&
+                    isValidChecklist(incoming()) &&
+                    incoming().diff(existing()).affectedKeys().hasOnly(['task', 'status']);
+                    
+      allow delete: if isSignedIn() && request.auth.uid == userId;
+    }
+  }
+}
